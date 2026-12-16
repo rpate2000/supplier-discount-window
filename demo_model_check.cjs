@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');const fs=require('node:fs'),vm=require('node:vm');
+const c={window:{}};vm.createContext(c);vm.runInContext(fs.readFileSync('data.js','utf8'),c);
+const html=fs.readFileSync('index.html','utf8');
+const fn=html.slice(html.indexOf('function model('),html.indexOf('function render('));
+vm.runInContext(fn,c);
+const p=c.window.cohorts[11]; const run=(...x)=>JSON.parse(JSON.stringify(c.model(p,...x)));
+const base=run(-1,1000,0,25000000,0);
+assert.deepEqual(base,[[1,114,24975182,294336,14982],[2,114,24975182,294336,12226],[3,114,24975182,294336,9084],[4,114,24975182,294336,6406],[5,114,24975182,294336,3563]]);
+assert.deepEqual(run(-1,1000,2,25000000,0)[0],[1,0,0,0,19944]);
+assert.equal(run(0,1700,0,16000000,2000000).reduce((a,b)=>a+b[3],0),273304);
+assert.equal(run(-1,1000,2,25000000,25000000).reduce((a,b)=>a+b[1],0),0);
+assert.match(html,/<h2>What changed\?<\/h2>/);assert.match(html,/prefers-reduced-motion:reduce/);
+console.log('Browser computation parity: baseline, delay, combined and empty scenarios, panel and reduced-motion hooks.');
